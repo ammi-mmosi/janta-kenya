@@ -71,8 +71,8 @@ Add screenshots of the home, course, opportunity, dashboard, and login views to 
 
 ## Live deployment
 
-- Live client: **deployment URL pending**
-- Live API: **deployment URL pending**
+- Live client: https://janta-kenya.ammiwabwoba.workers.dev/
+- Live API: **separate API URL pending**
 - GitHub repository: https://github.com/ammi-mmosi/janta-kenya
 
 ## Tests

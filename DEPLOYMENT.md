@@ -74,3 +74,11 @@ Configure the API `CORS_ORIGIN` with the exact deployed client URL.
 - Client API URL points to HTTPS API
 - Registration, login, courses, and applications are smoke-tested
 - Mobile and desktop layouts are checked
+
+## Cloudflare deployment
+
+The web client is publicly deployed through Cloudflare Workers at:
+
+- https://janta-kenya.ammiwabwoba.workers.dev/
+
+The Cloudflare deployment currently serves the client application. The NestJS API must be deployed separately or exposed through a Cloudflare route, and `VITE_API_URL` must point to that API before live login, course, application, and enrollment operations can access Supabase.
