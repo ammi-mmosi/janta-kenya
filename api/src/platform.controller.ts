@@ -5,11 +5,11 @@ import { ApplicationDto, EnrollmentDto, ProgressDto, UpdateProfileDto } from './
 import { calculateSkillMatch } from './matching.js';
 
 @Controller()
-@UseGuards(AuthGuard)
 export class PlatformController {
   constructor(private prisma: PrismaService) {}
 
   @Patch('profile')
+  @UseGuards(AuthGuard)
   updateProfile(@Req() req: any, @Body() dto: UpdateProfileDto) {
     return this.prisma.user.update({ where: { id: req.user.sub }, data: dto });
   }
@@ -28,6 +28,7 @@ export class PlatformController {
   }
 
   @Post('enrollments')
+  @UseGuards(AuthGuard)
   async enroll(@Req() req: any, @Body() dto: EnrollmentDto) {
     const count = await this.prisma.enrollment.count({ where: { userId: req.user.sub, completed: false } });
     if (count >= 3) throw new BadRequestException('Maximum of 3 active courses allowed');
@@ -35,11 +36,13 @@ export class PlatformController {
   }
 
   @Get('enrollments')
+  @UseGuards(AuthGuard)
   enrollments(@Req() req: any) {
     return this.prisma.enrollment.findMany({ where: { userId: req.user.sub }, include: { course: true }, orderBy: { updatedAt: 'desc' } });
   }
 
   @Patch('enrollments/:id/progress')
+  @UseGuards(AuthGuard)
   progress(@Req() req: any, @Param('id') id: string, @Body() dto: ProgressDto) {
     return this.prisma.enrollment.updateMany({
       where: { id, userId: req.user.sub },
@@ -51,6 +54,7 @@ export class PlatformController {
   }
 
   @Get('opportunities')
+  @UseGuards(AuthGuard)
   async opportunities(@Req() req: any) {
     const user = await this.prisma.user.findUnique({ where: { id: req.user.sub } });
     const opportunities = await this.prisma.opportunity.findMany({ where: { verified: true }, orderBy: { createdAt: 'desc' } });
@@ -61,6 +65,7 @@ export class PlatformController {
   }
 
   @Post('applications')
+  @UseGuards(AuthGuard)
   async apply(@Req() req: any, @Body() dto: ApplicationDto) {
     const monthStart = new Date();
     monthStart.setDate(1);
@@ -71,11 +76,13 @@ export class PlatformController {
   }
 
   @Get('applications')
+  @UseGuards(AuthGuard)
   applications(@Req() req: any) {
     return this.prisma.application.findMany({ where: { userId: req.user.sub }, include: { opportunity: true }, orderBy: { createdAt: 'desc' } });
   }
 
   @Delete('applications/:id')
+  @UseGuards(AuthGuard)
   async withdraw(@Req() req: any, @Param('id') id: string) {
     const result = await this.prisma.application.deleteMany({ where: { id, userId: req.user.sub } });
     if (!result.count) throw new BadRequestException('Application not found');
