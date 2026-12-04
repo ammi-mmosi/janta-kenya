@@ -1,0 +1,12 @@
+services:
+  - type: web
+    name: janta-api
+    runtime: node
+    rootDir: api
+    buildCommand: pnpm install && pnpm prisma generate && pnpm build
+    startCommand: pnpm start:prod
+    envVars:
+      - key: JWT_SECRET
+        generateValue: true
+      - key: CORS_ORIGIN
+        sync: false

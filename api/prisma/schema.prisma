@@ -1,0 +1,123 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+enum Role {
+  USER
+  EMPLOYER
+  MENTOR
+  ADMIN
+}
+
+enum OpportunityType {
+  JOB
+  INTERNSHIP
+  GIG
+}
+
+enum ApplicationStatus {
+  SUBMITTED
+  REVIEWING
+  INTERVIEW
+  ACCEPTED
+  REJECTED
+}
+
+model User {
+  id            String        @id @default(cuid())
+  phone         String        @unique
+  email         String?       @unique
+  passwordHash  String
+  name          String
+  age           Int
+  location      String
+  education     String?
+  employmentStatus String?
+  careerGoal    String?
+  language      String        @default("en")
+  role          Role          @default(USER)
+  skills        String[]      @default([])
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+  applications  Application[]
+  enrollments   Enrollment[]
+  mentorMatches MentorMatch[] @relation("Mentee")
+  menteeMatches MentorMatch[] @relation("Mentor")
+}
+
+model Course {
+  id          String       @id @default(cuid())
+  title       String
+  titleSw     String?
+  category    String
+  level       String
+  description String
+  durationHours Int
+  contentUrl  String?
+  isFree      Boolean      @default(true)
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+  enrollments Enrollment[]
+}
+
+model Enrollment {
+  id        String   @id @default(cuid())
+  userId    String
+  courseId  String
+  progress  Int      @default(0)
+  completed Boolean  @default(false)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  course    Course   @relation(fields: [courseId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, courseId])
+}
+
+model Opportunity {
+  id          String           @id @default(cuid())
+  title       String
+  company     String
+  location    String
+  type        OpportunityType
+  description String
+  skills      String[]         @default([])
+  salary      String?
+  verified    Boolean          @default(false)
+  createdAt   DateTime         @default(now())
+  updatedAt   DateTime         @updatedAt
+  applications Application[]
+}
+
+model Application {
+  id            String            @id @default(cuid())
+  userId        String
+  opportunityId String
+  coverLetter   String?
+  status        ApplicationStatus @default(SUBMITTED)
+  createdAt     DateTime          @default(now())
+  updatedAt     DateTime          @updatedAt
+  user          User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  opportunity   Opportunity       @relation(fields: [opportunityId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, opportunityId])
+}
+
+model MentorMatch {
+  id        String   @id @default(cuid())
+  mentorId  String
+  menteeId  String
+  goals     String[]
+  status    String   @default("pending")
+  createdAt DateTime @default(now())
+  mentor    User     @relation("Mentor", fields: [mentorId], references: [id], onDelete: Cascade)
+  mentee    User     @relation("Mentee", fields: [menteeId], references: [id], onDelete: Cascade)
+
+  @@unique([mentorId, menteeId])
+}
