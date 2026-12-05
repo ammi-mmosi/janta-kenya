@@ -1,5 +1,6 @@
 generator client {
-  provider = "prisma-client-js"
+  provider   = "prisma-client-js"
+  engineType = "client"
 }
 
 datasource db {
@@ -30,69 +31,75 @@ enum ApplicationStatus {
 }
 
 model User {
-  id            String        @id @default(cuid())
-  phone         String        @unique
-  email         String?       @unique
-  passwordHash  String
-  name          String
-  age           Int
-  location      String
-  education     String?
+  id               String        @id @default(cuid())
+  phone            String        @unique
+  email            String?       @unique
+  passwordHash     String
+  name             String
+  age              Int
+  location         String
+  education        String?
   employmentStatus String?
-  careerGoal    String?
-  language      String        @default("en")
-  role          Role          @default(USER)
-  skills        String[]      @default([])
-  createdAt     DateTime      @default(now())
-  updatedAt     DateTime      @updatedAt
-  applications  Application[]
-  enrollments   Enrollment[]
-  mentorMatches MentorMatch[] @relation("Mentee")
-  menteeMatches MentorMatch[] @relation("Mentor")
+  careerGoal       String?
+  language         String        @default("en")
+  role             Role          @default(USER)
+  skills           String[]      @default([])
+  createdAt        DateTime      @default(now())
+  updatedAt        DateTime      @updatedAt
+  applications     Application[]
+  enrollments      Enrollment[]
+  mentorMatches    MentorMatch[] @relation("Mentee")
+  menteeMatches    MentorMatch[] @relation("Mentor")
 }
 
 model Course {
-  id          String       @id @default(cuid())
-  title       String
-  titleSw     String?
-  category    String
-  level       String
-  description String
+  id            String       @id @default(cuid())
+  title         String
+  titleSw       String?
+  category      String
+  level         String
+  description   String
   durationHours Int
-  contentUrl  String?
-  isFree      Boolean      @default(true)
-  createdAt   DateTime     @default(now())
-  updatedAt   DateTime     @updatedAt
-  enrollments Enrollment[]
+  contentUrl    String?
+  isFree        Boolean      @default(true)
+  createdAt     DateTime     @default(now())
+  updatedAt     DateTime     @updatedAt
+  enrollments   Enrollment[]
 }
 
 model Enrollment {
-  id        String   @id @default(cuid())
-  userId    String
-  courseId  String
-  progress  Int      @default(0)
-  completed Boolean  @default(false)
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-  course    Course   @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  id                 String   @id @default(cuid())
+  userId             String
+  courseId           String
+  progress           Int      @default(0)
+  curriculumProgress Int      @default(0)
+  completed          Boolean  @default(false)
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+  user               User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  course             Course   @relation(fields: [courseId], references: [id], onDelete: Cascade)
 
   @@unique([userId, courseId])
 }
 
 model Opportunity {
-  id          String           @id @default(cuid())
-  title       String
-  company     String
-  location    String
-  type        OpportunityType
-  description String
-  skills      String[]         @default([])
-  salary      String?
-  verified    Boolean          @default(false)
-  createdAt   DateTime         @default(now())
-  updatedAt   DateTime         @updatedAt
-  applications Application[]
+  id              String          @id @default(cuid())
+  title           String
+  company         String
+  location        String
+  type            OpportunityType
+  description     String
+  skills          String[]        @default([])
+  salary          String?
+  sourceName      String?
+  sourceUrl       String?
+  postedAt        DateTime?
+  sourceCheckedAt DateTime?
+  expiresAt       DateTime?
+  verified        Boolean         @default(false)
+  createdAt       DateTime        @default(now())
+  updatedAt       DateTime        @updatedAt
+  applications    Application[]
 }
 
 model Application {

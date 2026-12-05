@@ -1,0 +1,2 @@
+ALTER TABLE "Enrollment"
+ADD COLUMN "curriculumProgress" INTEGER NOT NULL DEFAULT 0;

@@ -1,4 +1,4 @@
-import { IsArray, IsInt, IsOptional, IsString, Max, Min, MinLength } from 'class-validator';
+import { ArrayNotEmpty, IsArray, IsInt, IsOptional, IsString, Max, Min, MinLength } from 'class-validator';
 
 export class RegisterDto {
   @IsString() @MinLength(10) phone!: string;
@@ -35,6 +35,10 @@ export class EnrollmentDto {
 
 export class ProgressDto {
   @IsInt() @Min(0) @Max(100) progress!: number;
+}
+
+export class QuizSubmissionDto {
+  @IsArray() @ArrayNotEmpty() @IsInt({ each: true }) answers!: number[];
 }
 
 export class ApplicationDto {
