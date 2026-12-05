@@ -69,7 +69,29 @@ For local development, the seed creates a demo login: `+254700000001` and `Janta
 
 ## Screenshots
 
-Add screenshots of the home, course, opportunity, dashboard, and login views to `docs/screenshots/` before final submission.
+### Home
+
+![Janta homepage](docs/screenshots/home.png)
+
+### Course catalog
+
+![Course catalog](docs/screenshots/courses.png)
+
+### Course preview
+
+![Public course preview with enrollment-gated lessons](docs/screenshots/course-preview.png)
+
+### Opportunities
+
+![Public job opportunities and career resources](docs/screenshots/opportunities.png)
+
+### Dashboard
+
+![Signed-out dashboard prompting the learner to sign in](docs/screenshots/dashboard.png)
+
+### Sign in
+
+![Janta sign-in page](docs/screenshots/login.png)
 
 ## Live deployment
 

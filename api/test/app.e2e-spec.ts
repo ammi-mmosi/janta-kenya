@@ -7,8 +7,18 @@ import { PrismaService } from './../src/prisma.service.js';
 
 describe('Janta API (e2e)', () => {
   let app: INestApplication<App>;
+  let enrollmentRecord: {
+    id: string;
+    userId: string;
+    courseId: string;
+    progress: number;
+    curriculumProgress: number;
+    completed: boolean;
+    course: { id: string; title: string; category: string; level: string; description: string; durationHours: number; isFree: boolean };
+  } | null;
 
   beforeEach(async () => {
+    enrollmentRecord = null;
     const moduleFixture: TestingModule = await Test.createTestingModule({
       imports: [AppModule],
     })
@@ -49,7 +59,35 @@ describe('Janta API (e2e)', () => {
                 }]
               : [],
         },
-        enrollment: { count: async () => 0 },
+        enrollment: {
+          count: async () => 0,
+          findUnique: async () => enrollmentRecord,
+          findMany: async () => enrollmentRecord ? [{
+            courseId: enrollmentRecord.courseId,
+            completed: enrollmentRecord.completed,
+            curriculumProgress: enrollmentRecord.curriculumProgress,
+          }] : [],
+          create: async ({ data }: { data: { userId: string; courseId: string } }) => {
+            enrollmentRecord = {
+              id: 'test-enrollment',
+              userId: data.userId,
+              courseId: data.courseId,
+              progress: 0,
+              curriculumProgress: 0,
+              completed: false,
+              course: {
+                id: data.courseId,
+                title: 'AI Engineering Foundations',
+                category: 'AI Engineering',
+                level: 'Beginner',
+                description: 'Build dependable AI applications.',
+                durationHours: 18,
+                isFree: true,
+              },
+            };
+            return enrollmentRecord;
+          },
+        },
         application: { count: async () => 0 },
       })
       .compile();
@@ -78,6 +116,56 @@ describe('Janta API (e2e)', () => {
           verified: true,
         });
       });
+  });
+
+  it('/courses/:id/preview (GET) exposes only the first lesson without enrollment', async () => {
+    const response = await request(app.getHttpServer())
+      .get('/courses/course-ai-engineering/preview')
+      .expect(200);
+
+    expect(response.body.modules[0].lessons[0].paragraphs).toBeDefined();
+    expect(response.body.modules[0].lessons[1]).not.toHaveProperty('paragraphs');
+    expect(response.body.modules[0]).not.toHaveProperty('quiz');
+  });
+
+  it('/courses/:id/content (GET) rejects requests without authentication', () => {
+    return request(app.getHttpServer())
+      .get('/courses/course-ai-engineering/content')
+      .expect(401);
+  });
+
+  it('unlocks full course content only after the authenticated learner enrolls', async () => {
+    const registration = await request(app.getHttpServer())
+      .post('/auth/register')
+      .send({
+        phone: '+254712345678',
+        password: 'SecurePass123!',
+        name: 'Test Learner',
+        age: 20,
+        location: 'Nairobi',
+      })
+      .expect(201);
+    const authorization = `Bearer ${registration.body.accessToken}`;
+    const contentUrl = '/courses/course-ai-engineering/content';
+
+    await request(app.getHttpServer())
+      .get(contentUrl)
+      .set('Authorization', authorization)
+      .expect(403);
+
+    await request(app.getHttpServer())
+      .post('/enrollments')
+      .set('Authorization', authorization)
+      .send({ courseId: 'course-ai-engineering' })
+      .expect(201);
+
+    const content = await request(app.getHttpServer())
+      .get(contentUrl)
+      .set('Authorization', authorization)
+      .expect(200);
+
+    expect(content.body.modules[0].lessons[1].paragraphs).toBeDefined();
+    expect(JSON.stringify(content.body)).not.toContain('answerIndex');
   });
 
   afterEach(async () => {

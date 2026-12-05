@@ -243,6 +243,7 @@ h3 {
 .auth-shell { background: linear-gradient(135deg, #f1ecfc, #fbfaff); }
 .notice { color: #5e458e; background: #f4efff; }
 .nav-links.open { background: #fff; border-color: #e8e1f2; }
+.opportunity-link { gap: 5px; padding: 8px; font-size: 11px; white-space: nowrap; }
 
 @media (prefers-reduced-motion: reduce) {
   *,
