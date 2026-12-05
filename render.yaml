@@ -3,7 +3,7 @@ services:
     name: janta-api
     runtime: node
     rootDir: api
-    buildCommand: pnpm install && pnpm prisma generate && pnpm build
+    buildCommand: pnpm install && pnpm prisma generate && pnpm prisma migrate deploy && pnpm build
     startCommand: pnpm start:prod
     envVars:
       - key: DATABASE_URL
