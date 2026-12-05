@@ -1,4 +1,7 @@
 html { scroll-behavior:smooth; }
 body { min-height:100vh; }
 #root { min-height:100vh; }
+.auth-fields-row { display:grid; grid-template-columns:minmax(75px,.6fr) minmax(0,1fr); gap:12px; }
+.field-hint { color:#748079; font-size:12px; margin-top:-10px; }
+@media(max-width:360px) { .auth-fields-row { grid-template-columns:1fr; } }
 

@@ -29,7 +29,26 @@ describe('Janta API (e2e)', () => {
           create: async () => ({ id: 'demo-user', phone: '+254700000001', name: 'Amina', role: 'USER' }),
         },
         course: { findMany: async () => [] },
-        opportunity: { findMany: async () => [] },
+        opportunity: {
+          findMany: async ({ where }: any) =>
+            where.verified
+              ? [{
+                  id: 'public-opportunity',
+                  title: 'Junior Developer',
+                  company: 'Janta',
+                  location: 'Nairobi',
+                  type: 'INTERNSHIP',
+                  description: 'Build accessible web interfaces.',
+                  skills: ['HTML', 'CSS'],
+                  salary: 'KES 35,000',
+                  sourceName: 'Example Job Board',
+                  sourceUrl: 'https://jobs.example.com/posting/123',
+                  postedAt: new Date('2026-12-01T00:00:00.000Z'),
+                  sourceCheckedAt: new Date('2026-12-05T00:00:00.000Z'),
+                  verified: true,
+                }]
+              : [],
+        },
         enrollment: { count: async () => 0 },
         application: { count: async () => 0 },
       })
@@ -44,6 +63,21 @@ describe('Janta API (e2e)', () => {
       .get('/')
       .expect(200)
       .expect('Janta API is running');
+  });
+
+  it('/opportunities/public (GET) lists verified opportunities without authentication', () => {
+    return request(app.getHttpServer())
+      .get('/opportunities/public')
+      .expect(200)
+      .expect((response) => {
+        expect(response.body).toHaveLength(1);
+        expect(response.body[0]).toMatchObject({
+          id: 'public-opportunity',
+          title: 'Junior Developer',
+          sourceUrl: 'https://jobs.example.com/posting/123',
+          verified: true,
+        });
+      });
   });
 
   afterEach(async () => {
